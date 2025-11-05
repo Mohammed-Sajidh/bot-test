@@ -1,7 +1,26 @@
-// Floating AI Chat Widget - CDN Version
+// Floating AI Chat Widget - Self Hosted Version
 (function() {
+    console.log('🤖 Chat Widget: Script loaded, initializing...');
+    
     function init() {
-        const script = document.currentScript;
+        console.log('🤖 Chat Widget: DOM ready, starting initialization...');
+        
+        // Find the script tag that loaded this file
+        const scripts = document.getElementsByTagName('script');
+        let script = null;
+        
+        for (let i = 0; i < scripts.length; i++) {
+            if (scripts[i].src && scripts[i].src.includes('floating-chat-widget.js')) {
+                script = scripts[i];
+                break;
+            }
+        }
+
+        if (!script) {
+            console.error('❌ Chat Widget: Could not find script tag');
+            return;
+        }
+
         const config = {
             projectId: script.getAttribute('data-id') || 'widget-' + Math.random().toString(36).substr(2, 9),
             simApiKey: script.getAttribute('data-api-key'),
@@ -14,11 +33,14 @@
             welcomeMessage: script.getAttribute('data-welcome-message') || 'Hello! How can I help you today?'
         };
 
+        console.log('🤖 Chat Widget Config:', config);
+
         if (!config.simApiKey || !config.simWebhookUrl) {
             console.error('❌ Chat Widget: Missing API key or webhook URL');
             return;
         }
 
+        // Create styles
         const styles = `
             .floating-chat-widget-${config.projectId} {
                 position: fixed;
@@ -86,6 +108,9 @@
                 padding: 8px 16px; background: ${config.primaryColor}; color: white; border: none;
                 border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500;
             }
+            .send-button-${config.projectId}:disabled {
+                background: #9ca3af; cursor: not-allowed;
+            }
             @media (max-width: 480px) {
                 .floating-chat-widget-${config.projectId} { right: 10px; bottom: 10px; }
                 .chat-container-${config.projectId} {
@@ -125,6 +150,8 @@
         `;
         document.body.appendChild(chatWidget);
 
+        console.log('🤖 Chat Widget: HTML elements created');
+
         // Event handlers and chat logic
         const chatButton = document.getElementById(`chatButton-${config.projectId}`);
         const chatContainer = document.getElementById(`chatContainer-${config.projectId}`);
@@ -133,6 +160,11 @@
         const chatForm = document.getElementById(`chatForm-${config.projectId}`);
         const chatInput = document.getElementById(`chatInput-${config.projectId}`);
         const sendButton = document.getElementById(`sendButton-${config.projectId}`);
+
+        if (!chatButton || !chatContainer) {
+            console.error('❌ Chat Widget: Could not find required DOM elements');
+            return;
+        }
 
         let isOpen = false;
 
@@ -175,6 +207,7 @@
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
             try {
+                console.log('🤖 Sending message to Sim API...');
                 const response = await fetch(config.simWebhookUrl, {
                     method: 'POST',
                     headers: {
@@ -186,9 +219,11 @@
 
                 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 const data = await response.json();
+                console.log('🤖 Sim API response:', data);
                 document.getElementById(`typingIndicator-${config.projectId}`)?.remove();
                 addMessage(data.content || 'No response received');
             } catch (error) {
+                console.error('🤖 Chat Widget Error:', error);
                 document.getElementById(`typingIndicator-${config.projectId}`)?.remove();
                 addMessage('Sorry, I encountered an error. Please try again.');
             } finally {
@@ -221,9 +256,10 @@
             }
         });
 
-        console.log(`🤖 Chat Widget ${config.projectId} loaded!`);
+        console.log(`🤖 Chat Widget ${config.projectId} loaded successfully!`);
     }
 
+    // Initialize when DOM is ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
