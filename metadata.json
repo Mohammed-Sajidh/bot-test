@@ -1,0 +1,5 @@
+{
+  "name": "LeadFlow FB Auth",
+  "description": "A high-conversion lead generation platform integrated with Facebook Authentication. Designed for seamless NestJS + PostgreSQL backend connectivity to sync lead data securely.",
+  "requestFramePermissions": []
+}
